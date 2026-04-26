@@ -1,0 +1,349 @@
+﻿/* ======================= CARETAKER CARDS ======================= */
+.cards-wrap {
+    max-width: 1600px;
+    margin: 20px auto 60px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    padding: 0 24px;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg);
+    }
+
+/* Media */
+.card-media {
+    position: relative;
+    width: 100%;
+    padding-top: 72%;
+}
+
+    .card-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #22c55e;
+    color: #fff;
+    font-weight: 700;
+    font-size: var(--fs-xs);
+    padding: 5px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+}
+
+/* Body */
+.card-body {
+    padding: 18px 20px 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+}
+
+.who .name {
+    font-size: var(--fs-h4);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+}
+
+.who .location {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+}
+
+/* Rating */
+.rating-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.star-card {
+    color: #f5b301;
+}
+
+/* Description */
+.desc {
+    font-size: var(--fs-sm);
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    flex: 1;
+}
+
+/* Tags */
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+    .tags li {
+        background: #f1ecff;
+        color: var(--primary);
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 999px;
+    }
+
+/* Footer */
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    border-top: 1px solid rgba(0,0,0,0.05);
+}
+
+.price {
+    font-weight: 800;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    color: var(--primary-dark);
+}
+
+    .price small {
+        font-weight: 400;
+        font-size: var(--fs-sm);
+        color: var(--muted);
+    }
+
+.btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: var(--fs-btn);
+    font-family: var(--font-body);
+    transition: all var(--transition);
+}
+
+    .btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(107,76,255,0.28);
+    }
+
+/* ======================= ADOPTION CARDS ======================= */
+.kafshe-adoptim {
+    text-align: center;
+    padding: 50px 20px 30px;
+}
+
+    .kafshe-adoptim h1 {
+        font-family: var(--font-display);
+        font-size: var(--fs-h1);
+        color: var(--primary);
+        margin-bottom: 14px;
+    }
+
+    .kafshe-adoptim p {
+        font-size: var(--fs-body-lg);
+        color: var(--muted);
+        max-width: 680px;
+        margin: auto;
+        line-height: 1.7;
+    }
+
+.card-adoption {
+    max-width: 1600px;
+    margin: 0 auto 60px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+    padding: 0 24px;
+}
+
+.card-adopt {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+    .card-adopt:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+
+.card-photo {
+    position: relative;
+    width: 100%;
+    padding-top: 68%;
+}
+
+    .card-photo img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Fav button */
+    .card-photo .fav {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(255,255,255,0.92);
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 18px;
+        color: #ccc;
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+.fav::before {
+    content: "❤";
+}
+
+.fav.active {
+    background: #ff4d6d;
+    color: #fff;
+}
+
+.fav:hover {
+    transform: scale(1.12);
+}
+
+/* Adoption card body */
+.card-adopt .card-body {
+    padding: 18px 20px 20px;
+}
+
+.kush h3 {
+    font-size: var(--fs-h3);
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+}
+
+.kush p {
+    padding: 2px 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.pershkrimi {
+    margin: 10px 0;
+    color: var(--text);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+}
+
+.kush input[type="button"] {
+    margin-top: 14px;
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 12px 0;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-btn-lg);
+    font-weight: 700;
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+    .kush input[type="button"]:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(123,75,196,0.28);
+    }
+
+/* ── Adopt Card Badges ─────────────────────────────────────────────────────── */
+.adopt-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 12px;
+}
+
+.adopt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+
+.badge-breed {
+    background: #f3eeff;
+    color: #7b4bc4;
+    border-color: #d4b8f5;
+}
+
+.badge-age {
+    background: #fff8e6;
+    color: #d97706;
+    border-color: #fcd97b;
+}
+
+.badge-gender-mashkull {
+    background: #e6f0ff;
+    color: #1e90ff;
+    border-color: #a0c4ff;
+}
+
+.badge-gender-femer {
+    background: #fff0f7;
+    color: #e91e8c;
+    border-color: #f5a8d4;
+}

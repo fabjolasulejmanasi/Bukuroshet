@@ -1,0 +1,83 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Active"] = "dashboard";
+}
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#f3eeff;"><i class="fa-solid fa-paw" style="color:#7b4bc4;"></i></div>
+        <div><div class="num">@ViewBag.TotalAnimals</div><div class="lbl">Kafshë</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#f0fdf4;"><i class="fa-solid fa-user-nurse" style="color:#16a34a;"></i></div>
+        <div><div class="num">@ViewBag.TotalCaretakers</div><div class="lbl">Kujdestarë</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fff8e6;"><i class="fa-solid fa-calendar-check" style="color:#d97706;"></i></div>
+        <div><div class="num">@ViewBag.TotalBookings</div><div class="lbl">Rezervime</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fff0f4;"><i class="fa-solid fa-heart" style="color:#e11d48;"></i></div>
+        <div><div class="num">@ViewBag.TotalAdoptions</div><div class="lbl">Adoptim</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#fefce8;"><i class="fa-solid fa-star" style="color:#ca8a04;"></i></div>
+        <div><div class="num">@ViewBag.TotalReviews</div><div class="lbl">Reviews <span style="font-size:.75rem;color:#ca8a04;font-weight:600;">⭐ @ViewBag.AvgRating</span></div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#eff6ff;"><i class="fa-solid fa-users" style="color:#1d4ed8;"></i></div>
+        <div><div class="num">@ViewBag.TotalUsers</div><div class="lbl">Përdorues</div></div>
+    </div>
+</div>
+
+@if (ViewBag.PendingBookings > 0 || ViewBag.PendingAdoptions > 0)
+{
+    <div class="alert alert-danger" style="margin-bottom:16px;">
+        <i class="fa-solid fa-bell"></i>
+        Keni <strong>@ViewBag.PendingBookings rezervime</strong> dhe
+        <strong>@ViewBag.PendingAdoptions aplikime adoptimi</strong> në pritje!
+    </div>
+}
+
+<div class="card-box">
+    <div class="card-box-header">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Rezervimet e fundit</h3>
+        <a href="/Admin/Bookings" class="btn-edit">Shiko të gjitha</a>
+    </div>
+    @{
+        var recent = ViewBag.RecentActivity as List<Bukuroshet.Models.BookingRequest>;
+    }
+    @if (recent == null || !recent.Any())
+    {
+        <div class="empty-state">
+            <i class="fa-regular fa-calendar"></i>
+            <p>Ende nuk ka rezervime.</p>
+        </div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr><th>Emri</th><th>Kafsha</th><th>Kujdestari</th><th>Data</th><th>Statusi</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var b in recent)
+                {
+                    <tr>
+                        <td><strong>@b.FullName</strong></td>
+                        <td>@b.PetName</td>
+                        <td>@(b.Caretaker?.Name ?? "—")</td>
+                        <td style="font-size:.82rem;color:var(--muted);">@b.StartDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span class="badge-status @b.Status.ToString().ToLower()">
+                                @(b.Status == Bukuroshet.Models.BookingStatus.Pending ? "Në pritje" :
+                                                        b.Status == Bukuroshet.Models.BookingStatus.Approved ? "Pranuar" :
+                                                        b.Status == Bukuroshet.Models.BookingStatus.Rejected ? "Refuzuar" : "Kryer")
+                    </span>
+                </td>
+            </tr>
+                        }
+            </tbody>
+        </table>
+    }
+</div>

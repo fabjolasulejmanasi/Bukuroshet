@@ -1,0 +1,413 @@
+﻿@{
+    ViewData["Title"] = "Faqja Kryesore";
+    var caretakers = ViewBag.Caretakers as List<Caretaker> ?? new List<Caretaker>();
+    var animals = ViewBag.Animals as List<Animal> ?? new List<Animal>();
+    var reviews = ViewBag.Reviews as List<Review> ?? new List<Review>();
+    var avgRating = ViewBag.AvgRating ?? 0.0;
+    var reviewsCount = ViewBag.ReviewsCount ?? 0;
+}
+
+@* ── BANNER ── *@
+<section class="baner">
+    <h1>Kur nuk ke ku ta lësh… këtu gjen një zemër që kujdeset për të.</h1>
+    <p>Plane, pushime apo punë të papritura? Ne i gjejmë një shtëpi të përkohshme mikut tuaj.</p>
+    <button onclick="document.querySelector('.gjej-kujdestar').scrollIntoView({behavior:'smooth'})">
+        Kërko një kujdestar
+    </button>
+</section>
+
+@* ── GJEJ KUJDESTAR ── *@
+<section class="gjej-kujdestar" id="gjej-kujdestar">
+    <h1>Mos u shqetëso kur nuk je në shtëpi — kafsha jote është në duar të sigurta!</h1>
+    <p>Platforma jonë ju lidh me kujdestarë të çertifikuar dhe të dashur për kafshët shtëpiake.</p>
+</section>
+
+@* ── SEARCH ── *@
+<div class="search-container">
+    <input type="text" class="search-input" placeholder="🔍 Kërko sipas emrit ose qytetit...">
+</div>
+
+@* ── FILTRIMI ── *@
+<section class="llojet-kafsheve">
+    <button class="animal-btn active"><i class="fa-solid fa-paw"></i><span>Te Gjitha</span></button>
+    <button class="animal-btn"><i class="fa-solid fa-dog"></i><span>Qen</span></button>
+    <button class="animal-btn"><i class="fa-solid fa-cat"></i><span>Mace</span></button>
+    <button class="animal-btn"><i class="fa-solid fa-dove"></i><span>Zogj</span></button>
+    <button class="animal-btn"><i class="fa-solid fa-carrot"></i><span>Lepur</span></button>
+    <button class="animal-btn"><i class="fa-solid fa-fish"></i><span>Peshq</span></button>
+</section>
+
+@* ── KARTAT KUJDESTARË ── *@
+<main class="cards-wrap">
+    @if (!caretakers.Any())
+    {
+        <div style="grid-column:1/-1;text-align:center;padding:48px;color:#888;">
+            <i class="fa-solid fa-user-nurse" style="font-size:3rem;display:block;margin-bottom:16px;opacity:0.3;"></i>
+            <p>Nuk ka kujdestarë momentalisht. Admini do të shtojë së shpejti!</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var c in caretakers)
+        {
+            var tags = c.GetTags();
+            var imgSrc = !string.IsNullOrEmpty(c.ImagePath) ? c.ImagePath : "/images/dog.jpg";
+            var avatarSrc = !string.IsNullOrEmpty(c.AvatarPath) ? c.AvatarPath : "https://randomuser.me/api/portraits/women/65.jpg";
+
+            <article class="card" data-name="@c.Name.ToLower()" data-city="@c.City.ToLower()">
+                <div class="card-media">
+                    <img src="@imgSrc" alt="@c.Name">
+                    <span class="badge">✓ Verified</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-meta">
+                        <img class="avatar" src="@avatarSrc" alt="@c.Name">
+                        <div class="who">
+                            <h3 class="name">@c.Name</h3>
+                            <p class="location">@c.City</p>
+                        </div>
+                    </div>
+                    <div class="rating-card">
+                        <span class="star-card">★</span>
+                        <span class="score-card">@c.Rating.ToString("0.0")</span>
+                    </div>
+                    <p class="desc">@c.Description</p>
+                    <ul class="tags">
+                        @foreach (var tag in tags)
+                        {
+                            <li>@tag</li>
+                        }
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <div class="price">
+                        <span class="dollar">$</span>
+                        <span class="amount">@c.PricePerDay</span>
+                        <small>/dita</small>
+                    </div>
+                    <button class="btn" onclick="openBookingModal(@c.Id, '@c.Name')">Rezervo</button>
+                </div>
+            </article>
+        }
+    }
+</main>
+
+@* ── HOW IT WORKS ── *@
+<section class="how-it-works">
+    <h2 class="hiw-title">Hapat që duhet të ndiqni</h2>
+    <div class="hiw-steps">
+        <article class="step">
+            <div class="step-circle">1</div>
+            <h3 class="step-title">Kërko &amp; Krahaso</h3>
+            <p class="step-text">Gjeni kujdestarin më të afërt për mikun tuaj</p>
+        </article>
+        <article class="step">
+            <div class="step-circle">2</div>
+            <h3 class="step-title">Rezervo &amp; Paguaj sigurt</h3>
+            <p class="step-text">Rezervoni ditën dhe bëni pagesën në mënyrën më të sigurt</p>
+        </article>
+        <article class="step">
+            <div class="step-circle">3</div>
+            <h3 class="step-title">Merr informacion</h3>
+            <p class="step-text">Informohuni për mikun tuaj nëpërmjet fotove dhe të rejave</p>
+        </article>
+    </div>
+</section>
+
+@* ── ADOPTIM ── *@
+<section class="kafshe-adoptim" id="adoptim">
+    <h1>Një zgjedhje e vogël, Ndryshim i madh</h1>
+    <p>Çdo kafshë meriton një shtëpi të ngrohtë.</p>
+</section>
+
+<main class="card-adoption">
+    @if (!animals.Any())
+    {
+        <div style="grid-column:1/-1;text-align:center;padding:48px;color:#888;">
+            <i class="fa-solid fa-paw" style="font-size:3rem;display:block;margin-bottom:16px;opacity:0.3;"></i>
+            <p>Të gjitha kafshët janë adoptuar! 🎉 Kthehuni së shpejti për kafshë të reja.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var a in animals)
+        {
+            var imgSrc = !string.IsNullOrEmpty(a.ImagePath) ? a.ImagePath : "/images/dog-adopto.jpg";
+            var isFemale = a.Gender?.ToLower() == "femër" || a.Gender?.ToLower() == "femer";
+            var genderIcon = isFemale ? "fa-venus" : "fa-mars";
+            var genderClass = isFemale ? "badge-gender-femer" : "badge-gender-mashkull";
+
+            <article class="card-adopt">
+                <div class="card-photo">
+                    <img src="@imgSrc" alt="@a.Name">
+                    <span class="fav"></span>
+                </div>
+                <div class="card-body">
+                    <div class="kush">
+                        <h3 class="name">@a.Name</h3>
+                        <div class="adopt-badges">
+                            <span class="adopt-badge badge-breed">
+                                <i class="fa-solid fa-paw"></i> @a.Breed
+                            </span>
+                            <span class="adopt-badge badge-age">
+                                <i class="fa-regular fa-calendar"></i> @a.Age
+                            </span>
+                            <span class="adopt-badge @genderClass">
+                                <i class="fa-solid @genderIcon"></i> @a.Gender
+                            </span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(a.Description))
+                        {
+                            <p class="pershkrimi">@a.Description</p>
+                        }
+                        <input type="button" value="Adopto @a.Name"
+                               onclick="openAdoptModal(@a.Id, '@a.Name')">
+                    </div>
+                </div>
+            </article>
+        }
+    }
+</main>
+
+@* ── KLINIKA VETERINARE ── *@
+<section class="gjej-klinik" id="veteriner">
+    <h3>Klinika Veterinare</h3>
+    <p>Gjej klinikën më të afërt për kujdesin e kafshës tënde.</p>
+</section>
+<section class="clinics">
+    <div class="clinics-wrap">
+        <div class="clinics-card">
+            <h3>Klinika Veterinare Qendra</h3>
+            <p><i class="fa-solid fa-location-dot"></i>Rruga e Durrësit 45, Tiranë</p>
+            <p><i class="fa-solid fa-phone"></i>+355 69 234 4567</p>
+            <p><i class="fa-solid fa-clock"></i>E Hënë – E premte: 08:00 – 20:00</p>
+        </div>
+        <div class="clinics-card">
+            <h3>Health Clinic</h3>
+            <p><i class="fa-solid fa-location-dot"></i>Rruga e Kavajës 127, Tiranë</p>
+            <p><i class="fa-solid fa-phone"></i>+355 69 284 4552</p>
+            <p><i class="fa-solid fa-clock"></i>24/7 I hapur gjithmonë</p>
+        </div>
+        <div class="clinics-card">
+            <h3>Vet-Clinic</h3>
+            <p><i class="fa-solid fa-location-dot"></i>Bulevardi Zogu I, Tiranë</p>
+            <p><i class="fa-solid fa-phone"></i>+355 69 236 1538</p>
+            <p><i class="fa-solid fa-clock"></i>E Hënë – E diel: 09:00 – 18:00</p>
+        </div>
+    </div>
+</section>
+
+@* ── ARTIKUJ ── *@
+<section class="kujdesi-kafsheve" id="artikuj">
+    <h1>Burime për Kujdesin e Kafshëve</h1>
+    <p>Këshilla dhe udhëzime nga ekspertët për kujdesin më të mirë.</p>
+</section>
+
+<div class="articles-grid">
+    <article class="article-card">
+        <div class="article-card-img">
+            <img src="/images/artikull1.jpg" alt="Qen i lumtur" onerror="this.style.display='none'">
+            <span class="article-tag">Qen</span>
+        </div>
+        <div class="article-card-body">
+            <div class="article-meta">
+                <span><i class="fa-regular fa-calendar"></i> 18 Nëntor 2024</span>
+                <span><i class="fa-regular fa-clock"></i> 5 min</span>
+            </div>
+            <h3>10 Këshilla Thelbësore për Pronarët e Parë të Qenve</h3>
+            <p>Mirësevini në botën e mrekullueshme të pronësisë së qenve! Këshillat më të rëndësishme për të filluar udhëtimin tuaj.</p>
+            <div class="article-author">
+                <i class="fa-solid fa-user-doctor"></i>
+                <span>Dr. Sara Hoxha</span>
+            </div>
+            <a href="/articles/artikull1.html" class="article-btn">Lexo më shumë <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </article>
+
+    <article class="article-card">
+        <div class="article-card-img">
+            <img src="/images/artikull2.jpg" alt="Mace" onerror="this.style.display='none'">
+            <span class="article-tag">Mace</span>
+        </div>
+        <div class="article-card-body">
+            <div class="article-meta">
+                <span><i class="fa-regular fa-calendar"></i> 15 Nëntor 2024</span>
+                <span><i class="fa-regular fa-clock"></i> 7 min</span>
+            </div>
+            <h3>Kuptimi i Sjelljes së Maceve: Një Udhëzues i Plotë</h3>
+            <p>Macet janë krijesa mistike dhe fascinuese. Mësoni të dekodoni gjuhën e trupit dhe tingujt e maceve tuaja.</p>
+            <div class="article-author">
+                <i class="fa-solid fa-user-doctor"></i>
+                <span>Dr. Ardit Krasniqi</span>
+            </div>
+            <a href="/articles/artikull2.html" class="article-btn">Lexo më shumë <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </article>
+
+    <article class="article-card">
+        <div class="article-card-img">
+            <img src="/images/artikull3.jpg" alt="Zog" onerror="this.style.display='none'">
+            <span class="article-tag">Zogj</span>
+        </div>
+        <div class="article-card-body">
+            <div class="article-meta">
+                <span><i class="fa-regular fa-calendar"></i> 12 Nëntor 2024</span>
+                <span><i class="fa-regular fa-clock"></i> 6 min</span>
+            </div>
+            <h3>Udhëzuesi i Ushqimit: Çfarë të Ushqeni Zogun Tuaj</h3>
+            <p>Ushqimi i duhur është thelbësor për shëndetin e zogut. Mësoni si të krijoni dietën perfekte.</p>
+            <div class="article-author">
+                <i class="fa-solid fa-user-doctor"></i>
+                <span>Dr. Elona Gashi</span>
+            </div>
+            <a href="/articles/artikull3.html" class="article-btn">Lexo më shumë <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </article>
+
+    <article class="article-card">
+        <div class="article-card-img">
+            <img src="/images/artikull4.jpg" alt="Lepur" onerror="this.style.display='none'">
+            <span class="article-tag">Lepur</span>
+        </div>
+        <div class="article-card-body">
+            <div class="article-meta">
+                <span><i class="fa-regular fa-calendar"></i> 10 Nëntor 2024</span>
+                <span><i class="fa-regular fa-clock"></i> 5 min</span>
+            </div>
+            <h3>Kujdesi për Lepujt: Krijimi i Habitatit Perfekt</h3>
+            <p>Lepujt kanë nevojë për shumë më tepër hapësirë se sa mendohet. Mësoni si të krijoni ambientin ideal.</p>
+            <div class="article-author">
+                <i class="fa-solid fa-user-doctor"></i>
+                <span>Dr. Sara Hoxha</span>
+            </div>
+            <a href="/articles/artikull4.html" class="article-btn">Lexo më shumë <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </article>
+
+    <article class="article-card">
+        <div class="article-card-img">
+            <img src="/images/artikull5.jpg" alt="Kafshë në dimër" onerror="this.style.display='none'">
+            <span class="article-tag">Sezonal</span>
+        </div>
+        <div class="article-card-body">
+            <div class="article-meta">
+                <span><i class="fa-regular fa-calendar"></i> 8 Nëntor 2024</span>
+                <span><i class="fa-regular fa-clock"></i> 5 min</span>
+            </div>
+            <h3>Kujdesi Sezonal për Kafshët: Përgatitja për Dimër</h3>
+            <p>Si t'i mbani kafshet tuaja të sigurta, të ngrohta dhe të lumtura gjatë muajve të dimrit.</p>
+            <div class="article-author">
+                <i class="fa-solid fa-user-doctor"></i>
+                <span>Dr. Arber Hoxha</span>
+            </div>
+            <a href="/articles/artikull5.html" class="article-btn">Lexo më shumë <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </article>
+
+    <article class="article-card">
+        <div class="article-card-img">
+            <img src="/images/artikull6.jpg" alt="Kontroll veterinar" onerror="this.style.display='none'">
+            <span class="article-tag">Shëndet</span>
+        </div>
+        <div class="article-card-body">
+            <div class="article-meta">
+                <span><i class="fa-regular fa-calendar"></i> 6 Nëntor 2024</span>
+                <span><i class="fa-regular fa-clock"></i> 6 min</span>
+            </div>
+            <h3>Rëndësia e Kontrolleve të Rregullta Veterinare</h3>
+            <p>Kujdesi parandalues është thelbësor. Mësoni pse kontrollet e rregullta i japin kafshës suaj jetë më të gjatë.</p>
+            <div class="article-author">
+                <i class="fa-solid fa-user-doctor"></i>
+                <span>Dr. Sara Hoxha</span>
+            </div>
+            <a href="/articles/artikull6.html" class="article-btn">Lexo më shumë <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </article>
+</div>
+
+@* ── REVIEWS ── *@
+<section class="review-text" id="vleresime">
+    <h1>Çfarë Thonë Klientët Tanë</h1>
+    <p>Dëgjoni nga pronarët e kafshëve që na besojnë shoqët e tyre.</p>
+</section>
+
+<section class="reviews">
+    <h2 id="reviewsRating">@avgRating</h2>
+    <div class="stars big">
+        @{
+            var rounded = (int)Math.Round((double)avgRating);
+            @(new string('★', rounded) + new string('☆', 5 - rounded))
+        }
+    </div>
+    <p class="subtitle" id="reviewsSubtitle">Bazuar në @reviewsCount vlerësime</p>
+
+    <div class="reviews-container">
+        @foreach (var r in reviews)
+        {
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="review-avatar-placeholder">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <h4>@r.AuthorName</h4>
+                        <span>@r.CreatedAt.ToString("MMMM yyyy")</span>
+                    </div>
+                </div>
+                <div class="stars">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</div>
+                <p>@r.Message</p>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="reviews-icon"><i class="fa-solid fa-message"></i></div>
+
+@* ── FEEDBACK FORM ── *@
+<section class="feedback-section">
+    <div class="feedback-container">
+        <h1>Na Thuaj Mendimin Tënd</h1>
+        <p>Përshtypjet tuaja na ndihmojnë të përmirësohemi.</p>
+
+        @if (TempData["ReviewError"] != null)
+        {
+            <div style="background:#fff0f0;border:1px solid #fcc;color:#c0392b;border-radius:8px;padding:10px 14px;font-size:.9rem;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                @TempData["ReviewError"]
+            </div>
+        }
+
+        <form asp-controller="Home" asp-action="SubmitReview" method="post" class="feedback-form" id="feedbackForm">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label>Emri juaj</label>
+                <input type="text" name="AuthorName" placeholder="Vendos emrin tënd" maxlength="100">
+            </div>
+            <div class="form-group">
+                <label>Si e vlerësoni përvojën tuaj? *</label>
+                <div class="rating star-radio-group">
+                    <input type="radio" name="Rating" id="star5" value="5" required>
+                    <label for="star5" title="5 yje">★</label>
+                    <input type="radio" name="Rating" id="star4" value="4">
+                    <label for="star4" title="4 yje">★</label>
+                    <input type="radio" name="Rating" id="star3" value="3">
+                    <label for="star3" title="3 yje">★</label>
+                    <input type="radio" name="Rating" id="star2" value="2">
+                    <label for="star2" title="2 yje">★</label>
+                    <input type="radio" name="Rating" id="star1" value="1">
+                    <label for="star1" title="1 yll">★</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Përshtypja juaj *</label>
+                <textarea name="Message" required placeholder="Ndaj mendimin tënd..." maxlength="500"></textarea>
+                <small>0 / 500 karaktere</small>
+            </div>
+            <button type="submit">Dërgo Feedback</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    @* Të gjitha funksionalitetet janë të menaxhuara nga module-t JS në _Layout.cshtml *@
+}

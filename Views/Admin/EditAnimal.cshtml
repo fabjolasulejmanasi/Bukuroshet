@@ -1,0 +1,96 @@
+﻿@model Bukuroshet.Models.Animal
+@{
+    ViewData["Title"] = "Ndrysho Kafshën";
+    ViewData["Active"] = "animals";
+}
+
+<a href="/Admin/Animals" class="btn-back">
+    <i class="fa-solid fa-arrow-left"></i> Kthehu
+</a>
+
+<div class="card-box">
+    <div class="card-box-header">
+        <h3><i class="fa-solid fa-pen"></i> Ndrysho: @Model.Name</h3>
+    </div>
+    <div style="padding:24px;">
+        <form asp-action="EditAnimal" asp-route-id="@Model.Id" method="post"
+              enctype="multipart/form-data" class="admin-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id">
+
+            <div class="fg-row">
+                <div class="fg">
+                    <label>Emri *</label>
+                    <input asp-for="Name">
+                </div>
+                <div class="fg">
+                    <label>Lloji / Raca *</label>
+                    <input asp-for="Breed">
+                </div>
+            </div>
+
+            <div class="fg-row">
+                <div class="fg">
+                    <label>Mosha *</label>
+                    <input asp-for="Age">
+                </div>
+                <div class="fg">
+                    <label>Gjinia *</label>
+                    <select asp-for="Gender">
+                        <option value="Mashkull">Mashkull</option>
+                        <option value="Femër">Femër</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="fg">
+                <label>Përshkrimi</label>
+                <textarea asp-for="Description" rows="3"></textarea>
+            </div>
+
+            <div class="fg">
+                <label>Imazhi aktual</label>
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" class="img-current">
+                }
+                <input type="file" name="imageFile" id="imgFile" accept="image/*"
+                       onchange="previewImage(this,'imgPrev')">
+                <div class="img-preview-box" onclick="document.getElementById('imgFile').click()" style="margin-top:8px;">
+                    <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                    <span>Zëvendëso imazhin</span>
+                    <small>Lër bosh për të mbajtur imazhin aktual</small>
+                </div>
+                <img id="imgPrev" class="img-current" src="" style="display:none;margin-top:8px;">
+            </div>
+
+            <div class="fg">
+                <label>Statusi</label>
+                <select asp-for="IsAdopted">
+                    <option value="false">E disponueshme</option>
+                    <option value="true">E adoptuar</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-save">
+                <i class="fa-solid fa-floppy-disk"></i> Ruaj Ndryshimet
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input, previewId) {
+            if (input.files?.[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = document.getElementById(previewId);
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

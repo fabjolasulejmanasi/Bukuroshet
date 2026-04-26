@@ -1,0 +1,364 @@
+﻿<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Bukuroshet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/variables.css">
+    <link rel="stylesheet" href="~/css/navbar.css">
+    <link rel="stylesheet" href="~/css/modals.css">
+    <link rel="stylesheet" href="~/css/hero.css">
+    <link rel="stylesheet" href="~/css/cards.css">
+    <link rel="stylesheet" href="~/css/sections.css">
+    <link rel="stylesheet" href="~/css/footer.css">
+    <link rel="stylesheet" href="~/css/responsive.css">
+</head>
+<body>
+
+    @* ── NAVBAR ── *@
+    <div class="navbar">
+        <div class="nav-logo">
+            <img src="~/images/logo.png" alt="Logo">
+            <p>Bukuroshet</p>
+        </div>
+
+        <nav class="menu">
+            <a href="#gjej-kujdestar">Strehim</a>
+            <a href="#adoptim">Adoptim</a>
+            <a href="#veteriner">Veteriner</a>
+            <a href="#artikuj">Artikuj</a>
+            <a href="#vleresime">Vlerësime</a>
+            <a href="#kontakt">Kontakt</a>
+        </nav>
+
+        <div class="auth-buttons">
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                var fullName = User.FindFirst("FullName")?.Value ?? User.Identity.Name ?? "User";
+                var parts = fullName.Split(' ');
+                var initials = "";
+                foreach (var p in parts.Take(2)) { if (p.Length > 0) initials += p[0].ToString().ToUpper(); }
+
+                <div class="user-menu">
+                    <div class="user-avatar" title="@fullName">@initials</div>
+                    <span class="user-name">@parts[0]</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="logout-nav-btn">
+                            <i class="fa-solid fa-right-from-bracket"></i> Dil
+                        </button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <button id="loginBtn">Log In</button>
+                <button id="signupBtn">Sign Up</button>
+            }
+        </div>
+
+        <button class="hamburger" aria-label="Hap menunë">☰</button>
+    </div>
+
+    @* ── LOGIN MODAL ── *@
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2>Mirë se vini përsëri!</h2>
+            <p>Hyni në llogarinë tuaj për të vazhduar</p>
+
+            @if (TempData["AuthError"] != null && TempData["ShowLogin"] != null)
+            {
+                <div style="background:#fff0f0;border:1px solid #fcc;color:#c0392b;border-radius:8px;padding:10px 14px;font-size:.85rem;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    @TempData["AuthError"]
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" method="post" class="auth-form">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="email" required placeholder="email@example.com" maxlength="150" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label>Fjalëkalimi *</label>
+                    <div class="password-field">
+                        <input type="password" name="password" id="loginPassword" required placeholder="Vendosni fjalëkalimin" maxlength="100" minlength="8" autocomplete="current-password">
+                        <button type="button" class="toggle-password" data-target="loginPassword">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Hyni</button>
+            </form>
+
+            <div class="switch-auth">
+                Nuk keni llogari? <a href="#" id="switchToSignup">Regjistrohuni</a>
+            </div>
+            <div class="admin-login-hint">
+                <a href="/Account/Login">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Hyr si Administrator
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* ── SIGNUP MODAL ── *@
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2>Krijoni llogarinë tuaj</h2>
+            <p>Bashkohuni me ne për të gjetur kujdestarin perfekt</p>
+
+            @if (TempData["AuthError"] != null && TempData["ShowSignup"] != null)
+            {
+                <div style="background:#fff0f0;border:1px solid #fcc;color:#c0392b;border-radius:8px;padding:10px 14px;font-size:.85rem;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    @TempData["AuthError"]
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Register" method="post" class="auth-form">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label>Emri i plotë *</label>
+                    <input type="text" name="fullName" required placeholder="Emri dhe Mbiemri" maxlength="100" minlength="2" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s]+" title="Vetëm shkronja dhe hapësira">
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="email" required placeholder="email@example.com" maxlength="150" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label>Numri i telefonit</label>
+                    <input type="tel" name="phone" placeholder="+355 69 123 4567" maxlength="20" pattern="[+0-9\s\-()]+" title="Numër telefoni i vlefshëm">
+                </div>
+                <div class="form-group">
+                    <label>Fjalëkalimi *</label>
+                    <div class="password-field">
+                        <input type="password" name="password" id="signupPassword" required placeholder="Të paktën 8 karaktere" maxlength="100" minlength="8" autocomplete="new-password">
+                        <button type="button" class="toggle-password" data-target="signupPassword">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Konfirmoni fjalëkalimin *</label>
+                    <div class="password-field">
+                        <input type="password" name="confirmPassword" id="confirmPassword" required placeholder="Rishkruani fjalëkalimin" maxlength="100" minlength="8" autocomplete="new-password">
+                        <button type="button" class="toggle-password" data-target="confirmPassword">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Regjistrohuni</button>
+            </form>
+
+            <div class="switch-auth">
+                Keni tashmë llogari? <a href="#" id="switchToLogin">Hyni</a>
+            </div>
+        </div>
+    </div>
+
+    @* ── BOOKING MODAL ── *@
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2>Rezervo Kujdestarin</h2>
+            <form asp-controller="Home" asp-action="SubmitBooking" method="post" class="booking-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="CaretakerId" id="bookingCaretakerId">
+                <div class="form-group">
+                    <label>Emri juaj *</label>
+                    <input type="text" name="FullName" required placeholder="Vendos emrin" maxlength="100" minlength="2">
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="Email" required placeholder="email@example.com" maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label>Telefon *</label>
+                    <input type="tel" name="Phone" required placeholder="+355 69 123 4567" maxlength="20" pattern="[+0-9\s\-()]+" title="Numër telefoni i vlefshëm">
+                </div>
+                <div class="form-group">
+                    <label>Emri i kafshës *</label>
+                    <input type="text" name="PetName" required placeholder="Emri i kafshës" maxlength="100" minlength="1">
+                </div>
+                <div class="form-group">
+                    <label>Data e fillimit *</label>
+                    <input type="date" name="StartDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Data e mbarimit *</label>
+                    <input type="date" name="EndDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Mesazh shtesë</label>
+                    <textarea name="Message" placeholder="Çfarë duhet të dijë kujdestari?" maxlength="500"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Dërgo Kërkesën</button>
+            </form>
+        </div>
+    </div>
+
+    @* ── ADOPT MODAL ── *@
+    <div class="modal" id="adoptModal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2>Formi i Adoptimit</h2>
+            <p id="adoptPetLabel" style="text-align:center;color:var(--primary);font-weight:700;margin-bottom:10px;"></p>
+            <form asp-controller="Home" asp-action="SubmitAdoption" method="post" class="adopt-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="AnimalId" id="adoptAnimalId">
+                <div class="form-group">
+                    <label>Emri juaj i plotë *</label>
+                    <input type="text" name="FullName" required placeholder="Emri dhe Mbiemri" maxlength="100" minlength="2">
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="Email" required placeholder="email@example.com" maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label>Telefon *</label>
+                    <input type="tel" name="Phone" required placeholder="+355 69 123 4567" maxlength="20" pattern="[+0-9\s\-()]+" title="Numër telefoni i vlefshëm">
+                </div>
+                <div class="form-group">
+                    <label>Adresa *</label>
+                    <input type="text" name="Address" required placeholder="Adresa juaj" maxlength="200" minlength="5">
+                </div>
+                <div class="form-group">
+                    <label>Keni pasur kafshë më parë? *</label>
+                    <select name="HasPetExperience" required>
+                        <option value="">Zgjidhni</option>
+                        <option value="true">Po</option>
+                        <option value="false">Jo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Pse doni të adoptoni? *</label>
+                    <textarea name="Reason" required placeholder="Tregoni shkurt arsyet (min. 20 karaktere)" maxlength="1000" minlength="20"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Dërgo Aplikimin</button>
+            </form>
+        </div>
+    </div>
+
+    @* ── CONTENT ── *@
+    @RenderBody()
+
+    @* ── TOAST ── *@
+    <div id="toast" class="toast"></div>
+
+    @* ── FOOTER ── *@
+    <footer class="footer" id="kontakt">
+        <div class="footer-container">
+            <div class="footer-box">
+                <div class="footer-logo"><img src="~/images/logo2.png" alt="Logo"> BUKUROSHET</div>
+                <p>Përmirësojmë jetën e kafshëve përmes strehimit, kujdesit dhe adoptimit.</p>
+                <div class="socials">
+                    <a href="#">🌐</a>
+                    <a href="#">📘</a>
+                    <a href="#">📷</a>
+                </div>
+            </div>
+            <div class="footer-box">
+                <h3>Lidhje të Shpejta</h3>
+                <ul>
+                    <li><a href="#gjej-kujdestar">Strehim Kafshësh</a></li>
+                    <li><a href="#adoptim">Adoptim</a></li>
+                    <li><a href="#veteriner">Klinika Veterinare</a></li>
+                    <li><a href="#artikuj">Artikuj</a></li>
+                    <li><a href="#vleresime">Vlerësime</a></li>
+                </ul>
+            </div>
+            <div class="footer-box">
+                <h3>Shërbimet</h3>
+                <ul>
+                    <li>Kujdes 24/7 për Kafshë</li>
+                    <li>Veterinar Urgjence</li>
+                    <li>Pastrim</li>
+                    <li>Trajnim</li>
+                </ul>
+            </div>
+            <div class="footer-box">
+                <h3>Na Kontaktoni</h3>
+                <p>📍 Rruga e Kujdesit për Kafshë 123</p>
+                <p>📞 +355 44 123 456</p>
+                <p>✉️ info@@bukuroshet.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2024 BUKUROSHET. Të gjitha të drejtat e rezervuara.
+        </div>
+    </footer>
+
+    @* ── JS FAJLET E NDARA ── *@
+    <script src="~/js/toast.js" type="module"></script>
+    <script src="~/js/modal.js" type="module"></script>
+    <script src="~/js/scroll.js" type="module"></script>
+    <script src="~/js/nav.js" type="module"></script>
+    <script src="~/js/menu.js" type="module"></script>
+    <script src="~/js/filter.js" type="module"></script>
+    <script src="~/js/favorites.js" type="module"></script>
+    <script src="~/js/search.js" type="module"></script>
+    <script src="~/js/reviews.js" type="module"></script>
+    <script src="~/js/forms.js" type="module"></script>
+    <script src="~/js/sync.js" type="module"></script>
+    <script src="~/js/main.js" type="module"></script>
+
+    @* ✅ Funksionet globale — sync.js i gjeneron kartat me onclick="openBookingModal(...)" *@
+    <script>
+        function openBookingModal(id, name) {
+            document.getElementById('bookingCaretakerId').value = id;
+            const label = document.querySelector('#bookingModal h2');
+            const modal = document.getElementById('bookingModal');
+            if (modal) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+        }
+
+        function openAdoptModal(id, name) {
+            document.getElementById('adoptAnimalId').value = id;
+            const label = document.getElementById('adoptPetLabel');
+            if (label) label.textContent = 'Duke adoptuar: ' + name;
+            const modal = document.getElementById('adoptModal');
+            if (modal) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+        }
+    </script>
+
+    @* Toast nga TempData *@
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var t = document.getElementById('toast');
+                if (t) {
+                    t.textContent = '@Html.Raw(TempData["Success"])';
+                    t.className = 'toast show success';
+                    setTimeout(function () { t.classList.remove('show'); }, 3500);
+                }
+            });
+        </script>
+    }
+
+    @if (TempData["ShowLogin"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                document.getElementById('loginModal').style.display = 'flex';
+            });
+        </script>
+    }
+
+    @if (TempData["ShowSignup"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                document.getElementById('signupModal').style.display = 'flex';
+            });
+        </script>
+    }
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

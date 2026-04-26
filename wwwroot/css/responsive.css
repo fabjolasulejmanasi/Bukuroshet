@@ -1,0 +1,343 @@
+﻿/* ======================= RESPONSIVE MEDIA QUERIES ======================= */
+/* Rregull: Mobile-first nga poshtë lart */
+
+/* ── Large Desktop (1451px+) ── */
+@media (min-width: 1451px) {
+    .hamburger {
+        display: none !important;
+    }
+
+    .menu {
+        position: static;
+        width: auto;
+        height: auto;
+        background: transparent;
+        flex-direction: row;
+        padding: 0;
+        box-shadow: none;
+        overflow-y: unset;
+    }
+
+        .menu a {
+            width: auto;
+            border: none;
+            font-size: var(--fs-nav);
+        }
+
+    .auth-buttons {
+        margin-right: 0;
+    }
+}
+
+/* ── Tablet / Small Laptop (max 1450px) ── */
+@media (max-width: 1450px) {
+    .navbar {
+        padding: 14px 28px;
+    }
+
+    .hamburger {
+        display: block !important;
+        right: 28px;
+    }
+
+    /* Mobile menu drawer */
+    .menu {
+        position: fixed;
+        top: 78px;
+        left: -100%;
+        width: 100%;
+        height: calc(100vh - 78px);
+        background: #fff;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 36px 0;
+        gap: 0;
+        box-shadow: var(--shadow-md);
+        transition: left 0.4s ease;
+        z-index: 999;
+        overflow-y: auto;
+    }
+
+        .menu.active {
+            left: 0;
+        }
+
+        .menu a {
+            font-size: 1.2rem;
+            padding: 14px 20px;
+            width: 85%;
+            text-align: center;
+            border-bottom: 1px solid #f3f0ff;
+            border-radius: 0;
+        }
+
+            .menu a::after {
+                display: none;
+            }
+    /* remove underline anim in mobile */
+
+    .auth-buttons {
+        margin-right: 55px;
+    }
+
+    /* 2-column grids */
+    .cards-wrap,
+    .card-adoption,
+    .clinics-wrap,
+    .articles-wrap {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 32px;
+    }
+
+    .footer-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .llojet-kafsheve {
+        gap: 12px;
+    }
+
+    .animal-btn {
+        padding: 10px 38px;
+    }
+}
+
+/* ── Small Tablet (max 900px) ── */
+@media (max-width: 900px) {
+    .navbar {
+        padding: 14px 20px;
+    }
+
+    .hamburger {
+        right: 22px;
+    }
+
+    .hiw-steps {
+        gap: 40px;
+    }
+
+    .gjej-kujdestar,
+    .kafshe-adoptim,
+    .gjej-klinik,
+    .kujdesi-kafsheve,
+    .review-text {
+        padding: 32px 16px 16px;
+    }
+}
+
+/* ── Mobile Landscape (max 768px) ── */
+@media (max-width: 768px) {
+    .navbar {
+        padding: 12px 18px;
+    }
+
+    .nav-logo img {
+        width: 48px;
+    }
+
+    .nav-logo p {
+        font-size: 1.4rem;
+    }
+
+    .hamburger {
+        font-size: 26px;
+        right: 18px;
+    }
+
+    .menu {
+        top: 70px;
+        height: calc(100vh - 70px);
+    }
+
+    .auth-buttons {
+        margin-right: 46px;
+        gap: 8px;
+    }
+
+    #loginBtn,
+    #signupBtn {
+        padding: 8px 14px;
+        font-size: 0.85rem;
+    }
+
+    /* 1-column grids */
+    .cards-wrap,
+    .card-adoption,
+    .clinics-wrap,
+    .articles-wrap,
+    .reviews-container {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 0 16px;
+    }
+
+    .how-it-works {
+        margin: 60px auto;
+    }
+
+    .feedback-container {
+        padding: 28px 20px;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .socials {
+        justify-content: center;
+    }
+
+    .modal-content {
+        padding: 28px 20px;
+    }
+
+    .social-login {
+        gap: 8px;
+    }
+}
+
+/* ── Mobile Portrait (max 480px) ── */
+@media (max-width: 480px) {
+    /* Fshih auth buttons, shfaq brenda menusë */
+    .auth-buttons {
+        display: none !important;
+    }
+
+    .hamburger {
+        display: block !important;
+        right: 14px;
+        font-size: 24px;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .nav-logo img {
+        width: 40px;
+    }
+
+    .nav-logo p {
+        font-size: 1.2rem;
+    }
+
+    .menu {
+        top: 66px;
+        height: calc(100vh - 66px);
+        padding: 28px 0;
+        gap: 0;
+    }
+
+        .menu a {
+            font-size: 1.1rem;
+            width: 92%;
+        }
+
+        /* Mobile auth buttons brenda menusë */
+        .menu .mobile-auth-buttons {
+            display: flex !important;
+            flex-direction: column;
+            gap: 10px;
+            width: 80%;
+            margin-top: 24px;
+        }
+
+            .menu .mobile-auth-buttons button {
+                width: 100%;
+                padding: 12px 18px;
+                font-size: 1rem;
+            }
+
+    /* Animal buttons */
+    .llojet-kafsheve {
+        gap: 8px;
+    }
+
+    .animal-btn {
+        padding: 10px 22px;
+    }
+
+        .animal-btn i {
+            font-size: 26px;
+        }
+
+    /* Cards gap */
+    .cards-wrap,
+    .card-adoption,
+    .clinics-wrap,
+    .articles-wrap {
+        gap: 20px;
+        padding: 0 12px;
+    }
+
+    /* Feedback */
+    .feedback-container {
+        padding: 24px 14px;
+    }
+
+    .rating {
+        font-size: 26px;
+    }
+
+    /* Footer */
+    .footer {
+        padding: 44px 14px 14px;
+    }
+
+    /* Modal */
+    .modal-content {
+        padding: 22px 14px;
+        border-radius: var(--radius);
+    }
+
+    /* Toast */
+    .toast {
+        bottom: 16px;
+        right: 12px;
+        left: 12px;
+        max-width: none;
+    }
+}
+
+/* ── Extra Small (max 360px) ── */
+@media (max-width: 360px) {
+    .nav-logo p {
+        font-size: 1.1rem;
+    }
+
+    .nav-logo img {
+        width: 36px;
+    }
+
+    .animal-btn {
+        padding: 8px 18px;
+    }
+
+        .animal-btn i {
+            font-size: 22px;
+        }
+
+    .feedback-container {
+        padding: 20px 12px;
+    }
+
+    .rating {
+        font-size: 22px;
+    }
+}
+
+/* ── Extra Large (1800px+) ── */
+@media (min-width: 1800px) {
+    .navbar {
+        padding: 20px 100px;
+    }
+
+    .cards-wrap,
+    .card-adoption,
+    .clinics-wrap,
+    .articles-wrap {
+        max-width: 1900px;
+        gap: 60px;
+    }
+}

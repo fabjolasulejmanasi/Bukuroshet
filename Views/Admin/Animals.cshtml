@@ -1,0 +1,81 @@
+﻿@model List<Bukuroshet.Models.Animal>
+@{
+    ViewData["Title"] = "Kafshët";
+    ViewData["Active"] = "animals";
+}
+
+<div class="card-box">
+    <div class="card-box-header">
+        <h3><i class="fa-solid fa-paw"></i> Të gjitha kafshët (@Model.Count)</h3>
+        <a href="/Admin/CreateAnimal" class="btn-add">
+            <i class="fa-solid fa-plus"></i> Shto Kafshë
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="fa-solid fa-paw"></i>
+            <p>Ende nuk ka kafshë. Shto të parën!</p>
+        </div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Kafsha</th>
+                    <th>Lloji</th>
+                    <th>Mosha</th>
+                    <th>Gjinia</th>
+                    <th>Statusi</th>
+                    <th>Veprim</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                @if (!string.IsNullOrEmpty(a.ImagePath))
+                                {
+                                    <img src="@a.ImagePath" style="width:40px;height:40px;object-fit:cover;border-radius:8px;">
+                                }
+                                else
+                                {
+                                    <div style="width:40px;height:40px;background:#f3eeff;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                        <i class="fa-solid fa-paw" style="color:#7b4bc4;"></i>
+                                    </div>
+                                }
+                                <strong>@a.Name</strong>
+                            </div>
+                        </td>
+                        <td>@a.Breed</td>
+                        <td>@a.Age</td>
+                        <td>@a.Gender</td>
+                        <td>
+                            <span class="badge-status @(a.IsAdopted ? "approved" : "pending")">
+                                @(a.IsAdopted ? "E adoptuar" : "E disponueshme")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a href="/Admin/EditAnimal/@a.Id" class="btn-edit">
+                                    <i class="fa-solid fa-pen"></i> Ndrysho
+                                </a>
+                                <form asp-action="DeleteAnimal" asp-route-id="@a.Id" method="post"
+                                      onsubmit="return confirm('A jeni të sigurt?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

@@ -1,0 +1,116 @@
+﻿@model Bukuroshet.Models.Caretaker
+@{
+    ViewData["Title"] = "Shto Kujdestar";
+    ViewData["Active"] = "caretakers";
+    var allTags = new[] { "Qen", "Mace", "Lepur", "Zogj", "Peshq" };
+    var selectedTags = (Model.AnimalTags ?? "").Split(',').Select(t => t.Trim()).ToList();
+}
+
+<a href="/Admin/Caretakers" class="btn-back">
+    <i class="fa-solid fa-arrow-left"></i> Kthehu
+</a>
+
+<div class="card-box">
+    <div class="card-box-header">
+        <h3><i class="fa-solid fa-user-nurse"></i> Shto Kujdestar të Ri</h3>
+    </div>
+    <div style="padding:24px;">
+        <form asp-action="CreateCaretakers" method="post" enctype="multipart/form-data" class="admin-form">
+            @Html.AntiForgeryToken()
+
+            <div class="fg-row">
+                <div class="fg">
+                    <label>Emri *</label>
+                    <input asp-for="Name" placeholder="P.sh. Sara Baku" maxlength="100" minlength="2">
+                </div>
+                <div class="fg">
+                    <label>Qyteti *</label>
+                    <input asp-for="City" placeholder="P.sh. Tiranë" maxlength="100" minlength="2">
+                </div>
+            </div>
+
+            <div class="fg-row">
+                <div class="fg">
+                    <label>Çmimi ($/ditë) *</label>
+                    <input asp-for="PricePerDay" type="number" min="0" max="9999" placeholder="25">
+                </div>
+                <div class="fg">
+                    <label>Vlerësimi (1–5)</label>
+                    <input asp-for="Rating" type="number" step="0.1" min="1" max="5" placeholder="5.0" required>
+                </div>
+            </div>
+
+            <div class="fg">
+                <label>Kafshët që kujdeset *</label>
+                <div class="checkbox-group">
+                    @foreach (var tag in allTags)
+                    {
+                        <label class="chk">
+                            <input type="checkbox" name="tags" value="@tag"
+                                   @(selectedTags.Contains(tag) ? "checked" : "")> @tag
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="fg">
+                <label>Përshkrimi</label>
+                <textarea asp-for="Description" rows="3" placeholder="Pak fjalë për kujdestarin..." maxlength="500"></textarea>
+            </div>
+
+            <div class="fg-row">
+                <div class="fg">
+                    <label>Imazhi i kartelës</label>
+                    <input type="file" name="imageFile" id="imgFile" accept="image/*"
+                           onchange="previewImage(this,'imgPrev')">
+                    <div class="img-preview-box" onclick="document.getElementById('imgFile').click()">
+                        <i class="fa-solid fa-image"></i>
+                        <span>Ngarko imazh</span>
+                        <small>PNG, JPG</small>
+                    </div>
+                    <img id="imgPrev" class="img-current" src="" style="display:none;margin-top:8px;">
+                </div>
+                <div class="fg">
+                    <label>Avatari (foto profili)</label>
+                    <input type="file" name="avatarFile" id="avatarFile" accept="image/*"
+                           onchange="previewImage(this,'avatarPrev')">
+                    <div class="img-preview-box" onclick="document.getElementById('avatarFile').click()">
+                        <i class="fa-solid fa-user-circle"></i>
+                        <span>Ngarko avatar</span>
+                        <small>PNG, JPG</small>
+                    </div>
+                    <img id="avatarPrev" class="img-current" src="" style="display:none;margin-top:8px;">
+                </div>
+            </div>
+
+            <div class="fg">
+                <label>Statusi</label>
+                <select asp-for="IsActive">
+                    <option value="true">Aktiv</option>
+                    <option value="false">Joaktiv</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-save">
+                <i class="fa-solid fa-floppy-disk"></i> Ruaj Kujdestarin
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input, previewId) {
+            if (input.files?.[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = document.getElementById(previewId);
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    input.previousElementSibling.style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

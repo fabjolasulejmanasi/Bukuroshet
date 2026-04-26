@@ -1,0 +1,52 @@
+﻿@model List<Bukuroshet.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Përdoruesit";
+    ViewData["Active"] = "users";
+}
+
+<div class="card-box">
+    <div class="card-box-header">
+        <h3><i class="fa-solid fa-users"></i> Përdoruesit e regjistruar (@Model.Count)</h3>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><i class="fa-regular fa-user"></i><p>Ende nuk ka përdorues të regjistruar.</p></div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr><th>Emri</th><th>Email</th><th>Telefon</th><th>Regjistruar më</th><th>Veprim</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    var initials = string.Concat(u.FullName.Split(' ')
+                    .Where(w => w.Length > 0).Take(2)
+                    .Select(w => w[0].ToString().ToUpper()));
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7b4bc4,#6b4cff);color:#fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    @initials
+                                </div>
+                                <strong>@u.FullName</strong>
+                            </div>
+                        </td>
+                        <td style="font-size:.84rem;">@u.Email</td>
+                        <td style="font-size:.84rem;color:var(--muted);">@(u.Phone ?? "—")</td>
+                        <td style="font-size:.84rem;color:var(--muted);">@u.CreatedAt.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <form asp-action="DeleteUser" asp-route-id="@u.Id" method="post"
+                                  onsubmit="return confirm('A jeni të sigurt? Kjo do të fshijë llogarinë përgjithmonë!')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-delete"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

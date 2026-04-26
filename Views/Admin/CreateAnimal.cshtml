@@ -1,0 +1,94 @@
+﻿@model Bukuroshet.Models.Animal
+@{
+    ViewData["Title"] = "Shto Kafshë";
+    ViewData["Active"] = "animals";
+}
+
+<a href="/Admin/Animals" class="btn-back">
+    <i class="fa-solid fa-arrow-left"></i> Kthehu
+</a>
+
+<div class="card-box">
+    <div class="card-box-header">
+        <h3><i class="fa-solid fa-paw"></i> Shto Kafshë të Re</h3>
+    </div>
+    <div style="padding:24px;">
+        <form asp-action="CreateAnimal" method="post" enctype="multipart/form-data" class="admin-form">
+            @Html.AntiForgeryToken()
+
+            <div class="fg-row">
+                <div class="fg">
+                    <label>Emri *</label>
+                    <input asp-for="Name" placeholder="P.sh. Max" maxlength="100" minlength="1">
+                    <span asp-validation-for="Name" style="color:#dc2626;font-size:.78rem;"></span>
+                </div>
+                <div class="fg">
+                    <label>Lloji / Raca *</label>
+                    <input asp-for="Breed" placeholder="P.sh. Golden Retriever" maxlength="100" minlength="1">
+                    <span asp-validation-for="Breed" style="color:#dc2626;font-size:.78rem;"></span>
+                </div>
+            </div>
+
+            <div class="fg-row">
+                <div class="fg">
+                    <label>Mosha *</label>
+                    <input asp-for="Age" placeholder="P.sh. 2 vjeç" maxlength="50">
+                </div>
+                <div class="fg">
+                    <label>Gjinia *</label>
+                    <select asp-for="Gender">
+                        <option value="">Zgjidh</option>
+                        <option value="Mashkull">Mashkull</option>
+                        <option value="Femër">Femër</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="fg">
+                <label>Përshkrimi</label>
+                <textarea asp-for="Description" rows="3" placeholder="Pak fjalë për kafshën..." maxlength="500"></textarea>
+            </div>
+
+            <div class="fg">
+                <label>Imazhi</label>
+                <input type="file" name="imageFile" id="imgFile" accept="image/*"
+                       onchange="previewImage(this,'imgPrev')">
+                <div class="img-preview-box" onclick="document.getElementById('imgFile').click()">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Kliko për të ngarkuar imazh</span>
+                    <small>PNG, JPG · max 5MB</small>
+                </div>
+                <img id="imgPrev" class="img-current" src="" style="display:none;margin-top:8px;">
+            </div>
+
+            <div class="fg">
+                <label>Statusi</label>
+                <select asp-for="IsAdopted">
+                    <option value="false">E disponueshme</option>
+                    <option value="true">E adoptuar</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-save">
+                <i class="fa-solid fa-floppy-disk"></i> Ruaj Kafshën
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input, previewId) {
+            if (input.files?.[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = document.getElementById(previewId);
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    input.previousElementSibling.style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

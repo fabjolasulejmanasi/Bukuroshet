@@ -1,0 +1,78 @@
+﻿@model List<Bukuroshet.Models.BookingRequest>
+@{
+    ViewData["Title"] = "Rezervimet";
+    ViewData["Active"] = "bookings";
+}
+
+<div class="card-box">
+    <div class="card-box-header">
+        <h3><i class="fa-solid fa-calendar-check"></i> Kërkesat e rezervimit (@Model.Count)</h3>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><i class="fa-regular fa-calendar"></i><p>Ende nuk ka rezervime.</p></div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr><th>Emri</th><th>Email</th><th>Kafsha</th><th>Kujdestari</th><th>Datat</th><th>Statusi</th><th>Veprim</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td><strong>@b.FullName</strong><br><small style="color:var(--muted);">@b.Phone</small></td>
+                        <td style="font-size:.82rem;">@b.Email</td>
+                        <td>@b.PetName</td>
+                        <td>@(b.Caretaker?.Name ?? "—")</td>
+                        <td style="font-size:.82rem;">
+                            @b.StartDate.ToString("dd/MM/yy") → @b.EndDate.ToString("dd/MM/yy")
+                        </td>
+                        <td>
+                            <span class="badge-status @b.Status.ToString().ToLower()">
+                                @(b.Status == Bukuroshet.Models.BookingStatus.Pending ? "Në pritje" :
+                                                        b.Status == Bukuroshet.Models.BookingStatus.Approved ? "Pranuar" :
+                                                        b.Status == Bukuroshet.Models.BookingStatus.Rejected ? "Refuzuar" : "Kryer")
+                    </span>
+                </td>
+                <td>
+                    <div class="actions">
+                        @if (b.Status == Bukuroshet.Models.BookingStatus.Pending)
+                                {
+                                    <form asp-action="UpdateBookingStatus" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@b.Id">
+                                        <input type="hidden" name="status" value="1">
+                                        <button type="submit" class="btn-approve">Prano</button>
+                                    </form>
+                                    <form asp-action="UpdateBookingStatus" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@b.Id">
+                                        <input type="hidden" name="status" value="2">
+                                        <button type="submit" class="btn-reject">Refuzo</button>
+                                    </form>
+                                }
+                                @if (b.Status == Bukuroshet.Models.BookingStatus.Approved)
+                                {
+                                    <form asp-action="UpdateBookingStatus" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@b.Id">
+                                        <input type="hidden" name="status" value="3">
+                                        <button type="submit" class="btn-approve">Kryer</button>
+                                    </form>
+                                }
+                                <form asp-action="DeleteBooking" asp-route-id="@b.Id" method="post"
+                                      onsubmit="return confirm('A jeni të sigurt?')" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-delete"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
